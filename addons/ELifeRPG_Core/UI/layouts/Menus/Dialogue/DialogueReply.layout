@@ -69,6 +69,7 @@ ButtonWidgetClass {
        FontProperties FontProperties "{99CA1052F65E1079}" {
         Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
        }
+       Wrap 1
       }
      }
     }

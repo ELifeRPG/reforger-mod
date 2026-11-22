@@ -68,6 +68,7 @@ FrameWidgetClass {
          FontProperties FontProperties "{870C5BE0A017CBF5}" {
           Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
          }
+         Wrap 1
         }
         RichTextWidgetClass "{CE6E46F179524001}" {
          Name "Details"
@@ -84,6 +85,7 @@ FrameWidgetClass {
          FontProperties FontProperties "{C5F44AD7D5D30D98}" {
           Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
          }
+         Wrap 1
         }
         ImageWidgetClass "{2CE6FB76835B767B}" {
          Name "Rule"

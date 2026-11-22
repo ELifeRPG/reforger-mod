@@ -3,7 +3,7 @@
 //! get-out refuses non-vehicles). Runs where the character is owned.
 class ELIFE_PoseStandUp
 {
-	//! Unused by vanilla but declared and synchronized in the character graph; ELIFE_Pose.agf reads it.
+	//! Unused by vanilla but declared in the character graph (not synced; SetStandUp mirrors it); ELIFE_Pose.agf reads it.
 	protected static const string VARIABLE = "Trigger01";
 	//! Set by ELIFE_Pose.agf once the Out clip ended.
 	protected static const string STOOD_UP_TAG = "TagELIFEStoodUp";
@@ -77,7 +77,7 @@ class ELIFE_PoseStandUp
 		s_mExitLook.Remove(character);
 		CharacterAnimationComponent animation = GetAnimation(character);
 		if (animation)
-			SetStandUp(animation, false);
+			SetStandUp(character, animation, false);
 
 		vector at[4];
 		character.GetWorldTransform(at);
@@ -114,7 +114,7 @@ class ELIFE_PoseStandUp
 			return true;
 		}
 
-		SetStandUp(animation, true);
+		SetStandUp(character, animation, true);
 		s_mSince.Set(character, System.GetTickCount());
 		GetGame().GetCallqueue().Remove(Check);
 		GetGame().GetCallqueue().CallLater(Check, 0, true);
@@ -170,7 +170,7 @@ class ELIFE_PoseStandUp
 				continue;
 			}
 
-			SetStandUp(animation, false);
+			SetStandUp(character, animation, false);
 			s_mGettingOut.Set(character, now);
 		}
 
@@ -226,7 +226,7 @@ class ELIFE_PoseStandUp
 			s_mExitLook.Remove(character);
 			CharacterAnimationComponent animation = GetAnimation(character);
 			if (animation)
-				SetStandUp(animation, false);
+				SetStandUp(character, animation, false);
 		}
 
 		if (s_mSince.IsEmpty() && s_mGettingOut.IsEmpty() && s_mLeaving.IsEmpty() && s_mPending.IsEmpty())
@@ -294,7 +294,18 @@ class ELIFE_PoseStandUp
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected static void SetStandUp(notnull CharacterAnimationComponent animation, bool standUp)
+	//! Where owned; mirrored to every other machine, since the graph doesn't sync Trigger01 by itself.
+	protected static void SetStandUp(ChimeraCharacter character, notnull CharacterAnimationComponent animation, bool standUp)
+	{
+		ApplyStandUp(animation, standUp);
+
+		SCR_CharacterControllerComponent controller = SCR_CharacterControllerComponent.Cast(character.GetCharacterController());
+		if (controller)
+			controller.ElifeShareStandUp(standUp);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	static void ApplyStandUp(notnull CharacterAnimationComponent animation, bool standUp)
 	{
 		animation.SetVariableBool(animation.BindVariableBool(VARIABLE), standUp);
 	}
@@ -347,6 +358,37 @@ modded class SCR_CharacterControllerComponent
 {
 	//! A stand-up key was down last frame: only a new press stands up, not one still held from before.
 	protected bool m_bElifeStandUpKeyDown;
+
+	//------------------------------------------------------------------------------------------------
+	//! Where owned: plays the seat/bed Out clip on every other machine too.
+	void ElifeShareStandUp(bool standUp)
+	{
+		if (Replication.IsServer())
+			Rpc(RpcDo_ElifeStandUp, standUp);
+		else
+			Rpc(RpcAsk_ElifeStandUp, standUp);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	protected void RpcAsk_ElifeStandUp(bool standUp)
+	{
+		RpcDo_ElifeStandUp(standUp);
+		Rpc(RpcDo_ElifeStandUp, standUp);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	[RplRpc(RplChannel.Reliable, RplRcver.Broadcast)]
+	protected void RpcDo_ElifeStandUp(bool standUp)
+	{
+		// The owner already set it; an echo arriving late could undo a newer value.
+		if (ELIFE_Poses.IsOwned(GetOwner()))
+			return;
+
+		CharacterAnimationComponent animation = GetAnimationComponent();
+		if (animation)
+			ELIFE_PoseStandUp.ApplyStandUp(animation, standUp);
+	}
 
 	//------------------------------------------------------------------------------------------------
 	override void OnLifeStateChanged(ECharacterLifeState previousLifeState, ECharacterLifeState newLifeState, bool isJIP)
