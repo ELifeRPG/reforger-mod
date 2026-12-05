@@ -29,6 +29,53 @@ class ELIFE_AppearanceConfig
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Wire form of a valid skin/head pair: the tone's name key and the head prefab. Stable when the config is reordered.
+	//! False for an invalid pair or a tone without a name; the caller then falls back to the indexes.
+	static bool Encode(ELIFE_AppearanceConfig cfg, int skin, int head, out string skinTone, out string headId)
+	{
+		skinTone = "";
+		headId = "";
+		if (!IsValid(cfg, skin, head))
+			return false;
+
+		ELIFE_SkinTone tone = cfg.m_aSkinTones[skin];
+		if (tone.m_sName.IsEmpty())
+			return false;
+
+		skinTone = tone.m_sName;
+		headId = tone.m_aHeads[head];
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Index pair of a wire skin tone and head, the reverse of Encode. False when the config has no such tone with that head.
+	static bool Decode(ELIFE_AppearanceConfig cfg, string skinTone, string headId, out int skin, out int head)
+	{
+		skin = 0;
+		head = 0;
+		if (!cfg || !cfg.m_aSkinTones || skinTone.IsEmpty() || headId.IsEmpty())
+			return false;
+
+		foreach (int i, ELIFE_SkinTone tone : cfg.m_aSkinTones)
+		{
+			if (!tone || tone.m_sName != skinTone || !tone.m_aHeads)
+				continue;
+
+			foreach (int j, ResourceName candidate : tone.m_aHeads)
+			{
+				if (candidate == headId)
+				{
+					skin = i;
+					head = j;
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Null when the resource is missing or does not hold an ELIFE_AppearanceConfig.
 	static ELIFE_AppearanceConfig Load(ResourceName path)
 	{

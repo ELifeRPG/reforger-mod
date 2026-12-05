@@ -18,14 +18,6 @@ modded class ELIFE_Api
 		return cbx;
 	}
 
-	ELIFE_BaseRestCallback ListCharacterBankAccounts(string characterId, Managed instance = null, string functionName = "")
-	{
-		ELIFE_BaseRestCallback cbx = new ELIFE_BaseRestCallback;
-		cbx.SetCallback(instance, functionName, characterId);
-		GetElifeApi().GET(cbx, string.Format("characters/%1/bank-accounts", characterId));
-		return cbx;
-	}
-
 	ELIFE_BaseRestCallback ListCompanyBankAccounts(string companyId, Managed instance = null, string functionName = "")
 	{
 		ELIFE_BaseRestCallback cbx = new ELIFE_BaseRestCallback;
@@ -74,7 +66,7 @@ modded class ELIFE_Api
 		if (idempotencyKey != "")
 			requestHeaders += string.Format(",Idempotency-Key,%1", idempotencyKey);
 		ctx.SetHeaders(requestHeaders);
-		ctx.PUT(cbx, string.Format("bank-accounts/%1/deposit", number), body.AsString());
+		ctx.POST(cbx, string.Format("bank-accounts/%1/deposit", number), body.AsString());
 		return cbx;
 	}
 
@@ -88,7 +80,7 @@ modded class ELIFE_Api
 		if (idempotencyKey != "")
 			requestHeaders += string.Format(",Idempotency-Key,%1", idempotencyKey);
 		ctx.SetHeaders(requestHeaders);
-		ctx.PUT(cbx, string.Format("bank-accounts/%1/withdraw", number), body.AsString());
+		ctx.POST(cbx, string.Format("bank-accounts/%1/withdraw", number), body.AsString());
 		return cbx;
 	}
 
@@ -102,7 +94,7 @@ modded class ELIFE_Api
 		if (idempotencyKey != "")
 			requestHeaders += string.Format(",Idempotency-Key,%1", idempotencyKey);
 		ctx.SetHeaders(requestHeaders);
-		ctx.PUT(cbx, string.Format("bank-accounts/%1/transaction", number), body.AsString());
+		ctx.POST(cbx, string.Format("bank-accounts/%1/transaction", number), body.AsString());
 		return cbx;
 	}
 }

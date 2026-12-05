@@ -8,6 +8,7 @@ class ELIFE_ProblemDetails : JsonApiStruct
 	string instance;
 	string code;
 	bool retryable;
+	int retryAfter;
 
 	void ELIFE_ProblemDetails()
 	{
@@ -18,5 +19,6 @@ class ELIFE_ProblemDetails : JsonApiStruct
 		RegV("instance");
 		RegV("code");
 		RegV("retryable");
+		RegV("retryAfter");
 	}
 }

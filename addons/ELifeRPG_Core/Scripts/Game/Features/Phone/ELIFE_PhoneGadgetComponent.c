@@ -2013,16 +2013,17 @@ class ELIFE_PhoneGadgetComponent : SCR_GadgetComponent
 
 		string characterId = ELIFE_CharacterIdentity.GetCharacterId(m_iOwnerPlayerId);
 
+		ELIFE_PhoneActorRequest request = new ELIFE_PhoneActorRequest();
+		request.characterId = characterId;
+		request.pin = m_sServerPin;
+
 		if (installed)
 		{
-			ELIFE_PhoneActorRequest request = new ELIFE_PhoneActorRequest();
-			request.characterId = characterId;
-			request.pin = m_sServerPin;
 			m_AppInstallCallback = api.InstallPhoneApp(request, m_sPhoneId, m_sPendingAppKey, this, "OnAppInstallChanged");
 		}
 		else
 		{
-			m_AppInstallCallback = api.UninstallPhoneApp(m_sPhoneId, m_sPendingAppKey, characterId, m_sServerPin, this, "OnAppInstallChanged");
+			m_AppInstallCallback = api.UninstallPhoneApp(request, m_sPhoneId, m_sPendingAppKey, this, "OnAppInstallChanged");
 		}
 	}
 
@@ -2126,6 +2127,10 @@ class ELIFE_PhoneGadgetComponent : SCR_GadgetComponent
 		ELIFE_StoreAppListDto store = new ELIFE_StoreAppListDto();
 		store.ExpandFromRAW(storeEntry.m_sReal);
 
+		ELIFE_PhoneActorRequest request = new ELIFE_PhoneActorRequest();
+		request.characterId = m_sServerOwnerCharacterId;
+		request.pin = m_sServerPin;
+
 		foreach (ELIFE_PhoneApp app : installed.items)
 		{
 			if (!app || app.isSystemApp || store.Offers(app.key))
@@ -2136,7 +2141,7 @@ class ELIFE_PhoneGadgetComponent : SCR_GadgetComponent
 				continue;
 
 			m_iDroppedUninstallsPending++;
-			api.UninstallPhoneApp(m_sPhoneId, app.key, m_sServerOwnerCharacterId, m_sServerPin, this, "OnDroppedAppUninstalled");
+			api.UninstallPhoneApp(request, m_sPhoneId, app.key, this, "OnDroppedAppUninstalled");
 		}
 	}
 

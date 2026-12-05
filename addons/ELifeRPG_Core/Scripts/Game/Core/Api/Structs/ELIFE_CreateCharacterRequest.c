@@ -2,11 +2,13 @@
 class ELIFE_CreateCharacterRequest : JsonApiStruct
 {
 	string gameIdentityId;
-	string name;
+	ref ELIFE_CharacterName name = new ELIFE_CharacterName();
+	ref ELIFE_CharacterAppearance appearance = new ELIFE_CharacterAppearance();
 
 	void ELIFE_CreateCharacterRequest()
 	{
 		RegV("gameIdentityId");
 		RegV("name");
+		RegV("appearance");
 	}
 }

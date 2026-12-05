@@ -810,6 +810,47 @@ class ELIFE_JoinSessionManagerComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! "First Last" for a backend name, empty when missing.
+	static string FullName(ELIFE_CharacterName name)
+	{
+		if (!name)
+			return "";
+
+		return name.first + " " + name.last;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Remembers the skin and head index of a backend character for the spawn (SelectCharacter reads them). False, and nothing stored,
+	//! when the summary has no appearance or the config does not know it; the spawn then uses the first tone and head.
+	protected bool StoreAppearance(ELIFE_JoinSession s, ELIFE_CharacterSummary summary)
+	{
+		if (!summary || !summary.appearance)
+			return false;
+
+		int skin, head;
+		if (!ELIFE_AppearanceConfig.Decode(GetAppearanceConfig(), summary.appearance.skinTone, summary.appearance.head, skin, head))
+		{
+			Print(string.Format("ELIFE_Join | %1 character %2 has an appearance the config does not know (skinTone=%3), default kept", s.Describe(), summary.characterId, summary.appearance.skinTone), LogLevel.WARNING);
+			return false;
+		}
+
+		s.m_mSkinByCharacter.Set(summary.characterId, skin);
+		s.m_mHeadByCharacter.Set(summary.characterId, head);
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Puts the stored skin and head of a character on its select-list entry, so the client's chooser previews the right look. Stays -1 when none is stored.
+	protected void CopyAppearanceToEntry(ELIFE_JoinSession s, ELIFE_JoinCharacterEntry entry)
+	{
+		if (!s.m_mSkinByCharacter.Contains(entry.id) || !s.m_mHeadByCharacter.Contains(entry.id))
+			return;
+
+		entry.skin = s.m_mSkinByCharacter.Get(entry.id);
+		entry.head = s.m_mHeadByCharacter.Get(entry.id);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Active connect reply: stores the account, its characters and the link code, then shows the optional link screen when the web account is not linked, or goes to the character screen.
 	//! `webAccountLinked` decides, not the status: a player who never touched the portal reads active. `answersRecheck` only picks the hint on the link screen.
 	protected void ProceedAfterConnect(ELIFE_JoinSession s, ELIFE_PlayerConnectedResponse reply, bool answersRecheck)
@@ -825,8 +866,10 @@ class ELIFE_JoinSessionManagerComponent : SCR_BaseGameModeComponent
 
 				ELIFE_JoinCharacterEntry entry = new ELIFE_JoinCharacterEntry();
 				entry.id = summary.characterId;
-				entry.name = summary.name;
+				entry.name = ELIFE_JoinSessionManagerComponent.FullName(summary.name);
 				s.m_aCharacters.Insert(entry);
+				StoreAppearance(s, summary);
+				CopyAppearanceToEntry(s, entry);
 			}
 		}
 
@@ -910,11 +953,16 @@ class ELIFE_JoinSessionManagerComponent : SCR_BaseGameModeComponent
 
 		ELIFE_JoinCharacterEntry entry = new ELIFE_JoinCharacterEntry();
 		entry.id = summary.characterId;
-		entry.name = summary.name;
+		entry.name = ELIFE_JoinSessionManagerComponent.FullName(summary.name);
 		s.m_aCharacters.Insert(entry);
-		// TODO: backend storage of {skinIndex, headIndex} per character; for now they are remembered for this session only
-		s.m_mSkinByCharacter.Set(summary.characterId, ctx.m_iSkinIndex);
-		s.m_mHeadByCharacter.Set(summary.characterId, ctx.m_iHeadIndex);
+		// The backend's answer wins; a reply without a usable appearance keeps what the player just chose.
+		if (!StoreAppearance(s, summary))
+		{
+			s.m_mSkinByCharacter.Set(summary.characterId, ctx.m_iSkinIndex);
+			s.m_mHeadByCharacter.Set(summary.characterId, ctx.m_iHeadIndex);
+		}
+
+		CopyAppearanceToEntry(s, entry);
 
 		SelectCharacter(s, summary.characterId);
 	}
@@ -1129,9 +1177,18 @@ class ELIFE_JoinSessionManagerComponent : SCR_BaseGameModeComponent
 
 		ELIFE_CreateCharacterRequest body = new ELIFE_CreateCharacterRequest();
 		body.gameIdentityId = s.m_sIdentityId;
-		body.name = filter.m_sFullName;
+		body.name = new ELIFE_CharacterName();
+		body.name.first = ctx.m_sFirstName;
+		body.name.last = ctx.m_sLastName;
+		body.appearance = new ELIFE_CharacterAppearance();
+		if (!ELIFE_AppearanceConfig.Encode(GetAppearanceConfig(), ctx.m_iSkinIndex, ctx.m_iHeadIndex, body.appearance.skinTone, body.appearance.head))
+		{
+			// A tone without a name key cannot be sent by name; the backend gets the indexes instead.
+			body.appearance.skinTone = ctx.m_iSkinIndex.ToString();
+			body.appearance.head = ctx.m_iHeadIndex.ToString();
+		}
 		// TODO: remove request debug logging after the create-character GUID bug is fixed
-		Print(string.Format("ELIFE_Join | DEBUG %1 request=CreateCharacter gameIdentityId=[%2] len=%3 name=[%4]", s.Describe(), body.gameIdentityId, body.gameIdentityId.Length(), body.name), LogLevel.NORMAL);
+		Print(string.Format("ELIFE_Join | DEBUG %1 request=CreateCharacter gameIdentityId=[%2] len=%3 name=[%4]", s.Describe(), body.gameIdentityId, body.gameIdentityId.Length(), filter.m_sFullName), LogLevel.NORMAL);
 		ctx.m_Callback = api.CreateCharacter(body, ctx, "OnCreateCharacter");
 	}
 

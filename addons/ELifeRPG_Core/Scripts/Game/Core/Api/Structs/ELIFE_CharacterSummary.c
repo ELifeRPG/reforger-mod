@@ -2,11 +2,13 @@
 class ELIFE_CharacterSummary : JsonApiStruct
 {
 	string characterId;
-	string name;
+	ref ELIFE_CharacterName name = new ELIFE_CharacterName();
+	ref ELIFE_CharacterAppearance appearance = new ELIFE_CharacterAppearance();
 
 	void ELIFE_CharacterSummary()
 	{
 		RegV("characterId");
 		RegV("name");
+		RegV("appearance");
 	}
 }

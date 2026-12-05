@@ -6,6 +6,8 @@ class ELIFE_PhoneSummary : JsonApiStruct
 	string registeredTo;
 	ELIFE_PhoneStatus status;
 	bool isPoweredOn;
+	bool hasPin;
+	bool setupCompleted;
 	ref array<string> blockedNumbers = {};
 	ref array<string> installedApps = {};
 	ELIFE_PhonePreferences preferences;
@@ -17,6 +19,8 @@ class ELIFE_PhoneSummary : JsonApiStruct
 		RegV("registeredTo");
 		RegV("status");
 		RegV("isPoweredOn");
+		RegV("hasPin");
+		RegV("setupCompleted");
 		RegV("blockedNumbers");
 		RegV("installedApps");
 		RegV("preferences");

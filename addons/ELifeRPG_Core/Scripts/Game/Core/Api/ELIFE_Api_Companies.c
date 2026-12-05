@@ -63,7 +63,7 @@ modded class ELIFE_Api
 		ELIFE_BaseRestCallback cbx = new ELIFE_BaseRestCallback;
 		cbx.SetCallback(instance, functionName, companyId);
 		body.Pack();
-		GetElifeApi().PUT(cbx, string.Format("companies/%1/applications/%2/confirm", companyId, applicationId), body.AsString());
+		GetElifeApi().POST(cbx, string.Format("companies/%1/applications/%2/confirm", companyId, applicationId), body.AsString());
 		return cbx;
 	}
 
@@ -72,7 +72,7 @@ modded class ELIFE_Api
 		ELIFE_BaseRestCallback cbx = new ELIFE_BaseRestCallback;
 		cbx.SetCallback(instance, functionName, companyId);
 		body.Pack();
-		GetElifeApi().PUT(cbx, string.Format("companies/%1/applications/%2/accept", companyId, applicationId), body.AsString());
+		GetElifeApi().POST(cbx, string.Format("companies/%1/applications/%2/accept", companyId, applicationId), body.AsString());
 		return cbx;
 	}
 
@@ -81,7 +81,7 @@ modded class ELIFE_Api
 		ELIFE_BaseRestCallback cbx = new ELIFE_BaseRestCallback;
 		cbx.SetCallback(instance, functionName, companyId);
 		body.Pack();
-		GetElifeApi().PUT(cbx, string.Format("companies/%1/applications/%2/deny", companyId, applicationId), body.AsString());
+		GetElifeApi().POST(cbx, string.Format("companies/%1/applications/%2/deny", companyId, applicationId), body.AsString());
 		return cbx;
 	}
 }

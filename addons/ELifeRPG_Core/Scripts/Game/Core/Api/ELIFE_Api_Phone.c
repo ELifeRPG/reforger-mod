@@ -44,6 +44,24 @@ modded class ELIFE_Api
 		return cbx;
 	}
 
+	ELIFE_BaseRestCallback RemovePhonePin(ELIFE_PhoneActorRequest body, string phoneId, Managed instance = null, string functionName = "")
+	{
+		ELIFE_BaseRestCallback cbx = new ELIFE_BaseRestCallback;
+		cbx.SetCallback(instance, functionName, phoneId);
+		body.Pack();
+		GetElifeApi().POST(cbx, string.Format("phones/%1/pin/remove", phoneId), body.AsString());
+		return cbx;
+	}
+
+	ELIFE_BaseRestCallback UnlockPhone(ELIFE_UnlockPhoneRequest body, string phoneId, Managed instance = null, string functionName = "")
+	{
+		ELIFE_BaseRestCallback cbx = new ELIFE_BaseRestCallback;
+		cbx.SetCallback(instance, functionName, phoneId);
+		body.Pack();
+		GetElifeApi().POST(cbx, string.Format("phones/%1/unlock", phoneId), body.AsString());
+		return cbx;
+	}
+
 	ELIFE_PhonePreferencesCallback GetPhonePreferences(string phoneId, Managed instance = null, string functionName = "")
 	{
 		ELIFE_PhonePreferencesCallback cbx = new ELIFE_PhonePreferencesCallback;
@@ -82,23 +100,16 @@ modded class ELIFE_Api
 		ELIFE_BaseRestCallback cbx = new ELIFE_BaseRestCallback;
 		cbx.SetCallback(instance, functionName, phoneId);
 		body.Pack();
-		GetElifeApi().PUT(cbx, string.Format("phones/%1/apps/%2", phoneId, appKey), body.AsString());
+		GetElifeApi().POST(cbx, string.Format("phones/%1/apps/%2/install", phoneId, appKey), body.AsString());
 		return cbx;
 	}
 
-	ELIFE_BaseRestCallback UninstallPhoneApp(string phoneId, string appKey, string characterId, string pin, Managed instance = null, string functionName = "")
+	ELIFE_BaseRestCallback UninstallPhoneApp(ELIFE_PhoneActorRequest body, string phoneId, string appKey, Managed instance = null, string functionName = "")
 	{
 		ELIFE_BaseRestCallback cbx = new ELIFE_BaseRestCallback;
 		cbx.SetCallback(instance, functionName, phoneId);
-		string requestRoute = string.Format("phones/%1/apps/%2", phoneId, appKey);
-		string requestQuery = "";
-		if (characterId != "")
-			requestQuery += string.Format("&characterId=%1", characterId);
-		if (pin != "")
-			requestQuery += string.Format("&pin=%1", pin);
-		if (requestQuery != "")
-			requestRoute += "?" + requestQuery.Substring(1, requestQuery.Length() - 1);
-		GetElifeApi().DELETE(cbx, requestRoute, "");
+		body.Pack();
+		GetElifeApi().POST(cbx, string.Format("phones/%1/apps/%2/uninstall", phoneId, appKey), body.AsString());
 		return cbx;
 	}
 
@@ -149,7 +160,7 @@ modded class ELIFE_Api
 	{
 		ELIFE_BaseRestCallback cbx = new ELIFE_BaseRestCallback;
 		cbx.SetCallback(instance, functionName, phoneId);
-		GetElifeApi().DELETE(cbx, string.Format("phones/%1/apps/contacts/entries/%2", phoneId, contactId), "");
+		GetElifeApi().POST(cbx, string.Format("phones/%1/apps/contacts/entries/%2/remove", phoneId, contactId), "");
 		return cbx;
 	}
 
@@ -216,7 +227,7 @@ modded class ELIFE_Api
 	{
 		ELIFE_BaseRestCallback cbx = new ELIFE_BaseRestCallback;
 		cbx.SetCallback(instance, functionName, phoneId);
-		GetElifeApi().DELETE(cbx, string.Format("phones/%1/apps/messages/blocks/%2", phoneId, number), "");
+		GetElifeApi().POST(cbx, string.Format("phones/%1/apps/messages/blocks/%2/remove", phoneId, number), "");
 		return cbx;
 	}
 

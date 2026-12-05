@@ -818,6 +818,21 @@ class ELIFE_JoinSelfTests
 		noBody.m_aSkinTones.Insert(bodyless);
 		Check(!ELIFE_AppearanceConfig.IsValid(noBody, 0, 0),
 			"appearance: tone with heads but empty body is invalid", "expected false");
+
+		// Wire form: the tone's name key and the head prefab, decoded back to the same indexes.
+		cfg.m_aSkinTones[0].m_sName = "#ELIFE-Skin_White";
+		string wireTone, wireHead;
+		int skinBack, headBack;
+		bool encoded = ELIFE_AppearanceConfig.Encode(cfg, 0, 1, wireTone, wireHead);
+		bool decoded = ELIFE_AppearanceConfig.Decode(cfg, wireTone, wireHead, skinBack, headBack);
+		Check(encoded && decoded && wireTone == "#ELIFE-Skin_White" && skinBack == 0 && headBack == 1,
+			"appearance: encode then decode gives the same skin and head",
+			string.Format("enc=%1 dec=%2 tone=%3 skin=%4 head=%5", encoded, decoded, wireTone, skinBack, headBack));
+		Check(!ELIFE_AppearanceConfig.Encode(cfg, 1, 0, wireTone, wireHead) && !ELIFE_AppearanceConfig.Encode(cfg, 0, 5, wireTone, wireHead),
+			"appearance: encode refuses an invalid pair", "expected false");
+		Check(!ELIFE_AppearanceConfig.Decode(cfg, "#ELIFE-Skin_Unknown", wireHead, skinBack, headBack) && !ELIFE_AppearanceConfig.Decode(cfg, "#ELIFE-Skin_White", "", skinBack, headBack)
+			&& !ELIFE_AppearanceConfig.Decode(null, "#ELIFE-Skin_White", wireHead, skinBack, headBack),
+			"appearance: decode refuses an unknown tone, an empty head and a null config", "expected false");
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -1560,7 +1575,9 @@ class ELIFE_JoinSelfTests
 		ELIFE_PlayerConnectedResponse reply = MakeConnectReply(ELIFE_PlayerSessionStatus.Unknown);
 		ELIFE_CharacterSummary summary = new ELIFE_CharacterSummary();
 		summary.characterId = "c-1";
-		summary.name = "Anna Smith";
+		summary.name = new ELIFE_CharacterName();
+		summary.name.first = "Anna";
+		summary.name.last = "Smith";
 		reply.characters.Insert(summary);
 		mgr.OnPlayerConnectedResult(ctx, ELIFE_EApiStatusCode.SUCCESS, reply);
 
@@ -1842,7 +1859,9 @@ class ELIFE_JoinSelfTests
 		ELIFE_JoinRequestContext ctx = mgr.RequestContextForTests(-248);
 		ELIFE_CharacterSummary summary = new ELIFE_CharacterSummary();
 		summary.characterId = "c-app";
-		summary.name = "Anna Smith";
+		summary.name = new ELIFE_CharacterName();
+		summary.name.first = "Anna";
+		summary.name.last = "Smith";
 		if (ctx)
 			mgr.OnCreateCharacterResult(ctx, ELIFE_EApiStatusCode.SUCCESS, summary);
 
@@ -1893,7 +1912,9 @@ class ELIFE_JoinSelfTests
 		ELIFE_JoinRequestContext ctx = mgr.BeginRequest(s);
 		ELIFE_CharacterSummary summary = new ELIFE_CharacterSummary();
 		summary.characterId = "c-new";
-		summary.name = "Anna Smith";
+		summary.name = new ELIFE_CharacterName();
+		summary.name.first = "Anna";
+		summary.name.last = "Smith";
 		mgr.OnCreateCharacterResult(ctx, ELIFE_EApiStatusCode.SUCCESS, summary);
 
 		Check(s.m_eState == ELIFE_EJoinState.LOADING_CHARACTER && s.m_aCharacters.Count() == 1 && s.FindCharacterName("c-new") == "Anna Smith" && s.m_sSelectedCharacterId == "c-new",
@@ -2348,7 +2369,9 @@ class ELIFE_JoinSelfTests
 		reply.linkUrl = "http://test.invalid/link-five";
 		ELIFE_CharacterSummary summary = new ELIFE_CharacterSummary();
 		summary.characterId = "c-1";
-		summary.name = "Anna Smith";
+		summary.name = new ELIFE_CharacterName();
+		summary.name.first = "Anna";
+		summary.name.last = "Smith";
 		reply.characters.Insert(summary);
 		mgr.OnPlayerConnectedResult(ctx, ELIFE_EApiStatusCode.SUCCESS, reply);
 
@@ -2391,7 +2414,9 @@ class ELIFE_JoinSelfTests
 		ELIFE_PlayerConnectedResponse reply = MakeConnectReply(ELIFE_PlayerSessionStatus.Active);
 		ELIFE_CharacterSummary summary = new ELIFE_CharacterSummary();
 		summary.characterId = "c-1";
-		summary.name = "Anna Smith";
+		summary.name = new ELIFE_CharacterName();
+		summary.name.first = "Anna";
+		summary.name.last = "Smith";
 		reply.characters.Insert(summary);
 		mgr.OnPlayerConnectedResult(ctx, ELIFE_EApiStatusCode.SUCCESS, reply);
 

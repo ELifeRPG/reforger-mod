@@ -3,12 +3,17 @@ class ELIFE_JoinCharacterEntry : JsonApiStruct
 {
 	string id;
 	string name;
+	//! Skin tone and head index into ELIFE_AppearanceConfig; -1 when the backend appearance is unknown (the preview then shows the plain prefab).
+	int skin = -1;
+	int head = -1;
 
 	//------------------------------------------------------------------------------------------------
 	void ELIFE_JoinCharacterEntry()
 	{
 		RegV("id");
 		RegV("name");
+		RegV("skin");
+		RegV("head");
 	}
 }
 

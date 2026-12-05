@@ -209,6 +209,10 @@ class ELIFE_JoinMenu : ChimeraMenuBase
 		if (m_LinkScreen)
 			m_LinkScreen.SetVisible(false);
 
+		//! The select screen's cards own local preview characters.
+		if (m_SelectScreen)
+			m_SelectScreen.ClearCards();
+
 		//! Hiding the create screen deletes its full-body preview character.
 		if (m_CreateScreen)
 			m_CreateScreen.SetVisible(false);

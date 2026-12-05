@@ -100,6 +100,8 @@ class ELIFE_JoinSelectScreen
 			ELIFE_JoinSelectEntry item = new ELIFE_JoinSelectEntry();
 			item.m_sCharacterId = entry.id;
 			item.m_sName = entry.name;
+			item.m_iSkin = entry.skin;
+			item.m_iHead = entry.head;
 			item.m_bIsNew = false;
 			m_aEntries.Insert(item);
 		}
@@ -221,9 +223,8 @@ class ELIFE_JoinSelectScreen
 				card.m_wName.SetText(upper);
 			}
 
-			//! Previews show appearance 0 for every character until the backend sends per-character appearance.
-			// TODO: per-character appearance/portrait from backend
-			ELIFE_JoinPreview.ShowPreview(card.m_wPreview, ELIFE_JoinPreview.GetCharacterPrefab());
+			//! The character's own skin and head; the plain prefab when its appearance is unknown to the config.
+			ShowCharacterPreview(card, entry);
 		}
 
 		//! The component sits on the CardButton, which is inside the size layout that the card root is.
@@ -242,10 +243,38 @@ class ELIFE_JoinSelectScreen
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void ClearCards()
+	//! Previews the entry's character with its skin tone and head. Falls back to the plain prefab preview.
+	protected void ShowCharacterPreview(ELIFE_JoinCardClick card, ELIFE_JoinSelectEntry entry)
+	{
+		ELIFE_AppearanceConfig cfg;
+		ELIFE_JoinSessionManagerComponent manager = ELIFE_JoinSessionManagerComponent.GetInstance();
+		if (manager)
+			cfg = manager.GetAppearanceConfig();
+
+		if (ELIFE_AppearanceConfig.IsValid(cfg, entry.m_iSkin, entry.m_iHead))
+		{
+			ELIFE_SkinTone tone = cfg.m_aSkinTones[entry.m_iSkin];
+			IEntity character = ELIFE_JoinPreview.SpawnLocalCharacter(tone.m_sBody, tone.m_aHeads[entry.m_iHead]);
+			if (ELIFE_JoinPreview.ShowLocalCharacter(card.m_wPreview, character))
+			{
+				card.m_Entity = character;
+				return;
+			}
+
+			ELIFE_JoinPreview.DeleteLocalCharacter(character);
+		}
+
+		ELIFE_JoinPreview.ShowPreview(card.m_wPreview, ELIFE_JoinPreview.GetCharacterPrefab());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Removes the cards and their preview characters. Also called when the menu closes.
+	void ClearCards()
 	{
 		foreach (ELIFE_JoinCardClick card : m_aCards)
 		{
+			ELIFE_JoinPreview.DeleteLocalCharacter(card.m_Entity);
+			card.m_Entity = null;
 			if (card.m_Widget)
 				card.m_Widget.RemoveFromHierarchy();
 		}
@@ -383,6 +412,8 @@ class ELIFE_JoinSelectEntry
 {
 	string m_sCharacterId;
 	string m_sName;
+	int m_iSkin = -1;
+	int m_iHead = -1;
 	bool m_bIsNew;
 }
 
@@ -399,6 +430,8 @@ class ELIFE_JoinCardClick
 	Widget m_wPlus;
 	Widget m_wPreview;
 	Widget m_wSelected;
+	//! Local preview character, deleted with the card.
+	IEntity m_Entity;
 
 	//------------------------------------------------------------------------------------------------
 	void OnClicked()
